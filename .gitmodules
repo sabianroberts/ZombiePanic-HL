@@ -4,3 +4,6 @@
 [submodule "external/metamod"]
 	path = external/metamod
 	url = https://github.com/alliedmodders/metamod-hl1.git
+[submodule "external/discord-rpc"]
+	path = external/discord-rpc
+	url = https://github.com/YaLTeR/discord-rpc.git
