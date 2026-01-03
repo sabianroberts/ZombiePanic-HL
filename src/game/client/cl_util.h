@@ -26,12 +26,15 @@
 #include <cstdio>
 #include <cstdarg>
 #include <cstring>
+#include <string>
 #include <algorithm>
 #include <tier0/dbg.h>
 #include <tier1/strtools.h>
 #include "cvardef.h"
+#include "net_api.h"
 #include <convar.h>
 #include "console.h"
+#include "Exports.h"
 
 inline void HookMessage(const char *pszName, UserMsgHookFn fn)
 {
@@ -102,6 +105,46 @@ int EngineFilteredClientCmd(const char *const pszCmdString);
 // Gets the height & width of a sprite,  at the specified frame
 inline int SPR_Height(HSPRITE x, int f) { return gEngfuncs.pfnSPR_Height(x, f); }
 inline int SPR_Width(HSPRITE x, int f) { return gEngfuncs.pfnSPR_Width(x, f); }
+
+static size_t get_map_name(char* dest, size_t count)
+{
+	auto map_path = gEngfuncs.pfnGetLevelName();
+
+	const char *slash = strrchr(map_path, '/');
+	if (!slash)
+		slash = map_path - 1;
+
+	const char *dot = strrchr(slash, '.');
+	if (!dot)
+		dot = map_path + strlen(map_path);
+
+	size_t bytes_to_copy = min(count - 1, static_cast<size_t>(dot - slash - 1));
+
+	strncpy(dest, slash + 1, bytes_to_copy);
+	dest[bytes_to_copy] = '\0';
+
+	return bytes_to_copy;
+}
+
+static char* get_server_address()
+{
+	net_status_t netstatus {};
+	gEngfuncs.pNetAPI->Status(&netstatus);
+	return gEngfuncs.pNetAPI->AdrToString(&netstatus.remote_address);
+}
+
+static void sanitize_address(std::string& address)
+{
+	for (size_t i = 0; i < address.size(); ++i)
+	{
+		char c = address[i];
+		if ((c >= '0' && c <= '9') || c == '.' || c == ':')
+			continue;
+
+		address = address.substr(0, i);
+		break;
+	}
+}
 
 inline client_textmessage_t *TextMessageGet(const char *pName) { return gEngfuncs.pfnTextMessageGet(pName); }
 inline int TextMessageDrawChar(int x, int y, int number, int r, int g, int b)
