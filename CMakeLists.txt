@@ -4,6 +4,9 @@
 
 cmake_minimum_required( VERSION 3.15.0 )
 
+# Fix any dependencies whining about the CMake version.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.15.0)
+
 # Use static MSVC runtime
 set( CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" )
 
@@ -521,6 +524,8 @@ target_include_directories( client PRIVATE
 	${GAME_COMMON_INCLUDE_PATHS}
 	${SOURCE_SDK_INCLUDE_PATHS}
 	${UPDATER_INCLUDE_PATHS}
+	# DISCORD RPC
+	${CMAKE_CURRENT_SOURCE_DIR}/external/discord-rpc/include
 	# Image converting, used by Workshop
 	${CMAKE_CURRENT_SOURCE_DIR}/external/spectra
 )
@@ -594,6 +599,7 @@ target_link_libraries( client
 	#ILUT
 	${CLIENT_PLAT_LIBS}
 	Threads::Threads
+	discord-rpc
 )
 
 # Linker flags
