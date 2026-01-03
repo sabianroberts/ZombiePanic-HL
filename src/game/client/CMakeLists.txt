@@ -28,6 +28,8 @@ add_sources(
 	console.h
 	demo.cpp
 	demo.h
+	discord_manager.cpp
+	discord_manager.h
 	engfuncs.cpp
 	engfuncs.h
 	engine_builds.h

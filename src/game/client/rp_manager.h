@@ -3,6 +3,16 @@
 #ifndef RICH_PRESENCE_MANAGER_H
 #define RICH_PRESENCE_MANAGER_H
 
+struct StringTable_s
+{
+	const char *Key;
+	const char *Value;
+};
+
+extern StringTable_s Gamemodes[];
+extern StringTable_s OfficialMaps[];
+extern const size_t OfficialMapsCount;
+
 class CRichPresenceManager
 {
 public:

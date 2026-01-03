@@ -51,6 +51,8 @@
 // Music manager
 #include "zp/music/music_manager.h"
 
+#include "discord_manager.h"
+
 static ConVar cl_hidescoreboardicon( "cl_hidescoreboardicon", "0", FCVAR_BHL_ARCHIVE, "Hides your scoreboard icon (if you have any)" );
 
 CHud gHUD;
@@ -299,6 +301,7 @@ int CL_DLLEXPORT Initialize(cl_enginefunc_t *pEnginefuncs, int iVersion)
 
 	console::Initialize();
 	CvarSystem::RegisterCvars();
+	discord_manager::initialize();
 	EV_HookEvents();
 	GetSDL()->Init();
 	CheckWorkingDirectory();
@@ -458,6 +461,8 @@ void CL_DLLEXPORT HUD_Frame(double time)
 	gHUD.Frame(time);
 	GetClientVoiceMgr()->Frame(time);
 
+	discord_manager::on_frame();
+
 	ServerClientVar_Updatecl_autopickup();
 	ServerClientVar_Updatecl_character();
 	ServerClientVar_Updatecl_keepzombovision();
@@ -530,6 +535,7 @@ void CL_DLLEXPORT HUD_Shutdown(void)
 	console::HudShutdown();
 	gHUD.Shutdown();
 	ShutdownInput();
+	discord_manager::shutdown();
 	CL_UnloadParticleMan();
 	ClientSteamContext().Shutdown();
 	CClientOpenGL::Get().Shutdown();

@@ -8,12 +8,7 @@
 #include "rp_manager.h"
 
 #include "steam/steam_api.h"
-
-struct StringTable_s
-{
-	const char *Key;
-	const char *Value;
-};
+#include "discord_manager.h"
 
 StringTable_s GameModes[] = {
 	{ "zp_", "Survival" },
@@ -30,6 +25,7 @@ StringTable_s OfficialMaps[] = {
 	{ "santeria", "Santeria" },
 	{ "thelabs", "The Labs" }
 };
+const size_t OfficialMapsCount = ARRAYSIZE(OfficialMaps);
 
 const char *GetGameMode( const char *szMap )
 {
@@ -122,6 +118,9 @@ void CRichPresenceManager::UpdatePresence()
 	m_iCurrentRounds = gHUD.m_MapRounds;
 	V_strcpy_safe( m_szLevelName, buf );
 
+	const char *szGameMode = GetGameMode(m_szLevelName);
+	const char *szMap = GetMapName(m_szLevelName);
+
 	// Steam Rich Presence
 	if ( GetSteamAPI() )
 	{
@@ -129,9 +128,6 @@ void CRichPresenceManager::UpdatePresence()
 		char szBuffer[32];
 		Q_snprintf( szBuffer, sizeof( szBuffer ), "Round %i", gHUD.m_MapRounds );
 		GetSteamAPI()->SteamFriends()->SetRichPresence( "zp:rounds", szBuffer );
-
-		const char *szGameMode = GetGameMode( m_szLevelName );
-		const char *szMap = GetMapName( m_szLevelName );
 
 		//V_strcpy_safe( szBuffer, "%game:map_name%" );
 		//V_strcpy_safe( szBuffer, "%game:raw_map_name%" );
@@ -146,5 +142,20 @@ void CRichPresenceManager::UpdatePresence()
 	}
 
 	// Discord Rich Presence
-	// NOTE: Should we add it?
+	using namespace discord_manager;
+
+	if (bNotConnected)
+	{
+		set_match_is_on(false);
+		set_time_data(0, 0);
+	}
+	else
+	{
+		on_update_client_data();
+		set_gamemode(szGameMode);
+
+		// if rounds > 0 we assume a match is running.
+		const bool matchActive = (gHUD.m_MapRounds > 0);
+		set_match_is_on(matchActive);
+	}
 }

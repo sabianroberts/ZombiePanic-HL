@@ -13,6 +13,7 @@
 #include "pmtrace.h"
 #include "pm_shared.h"
 #include "Exports.h"
+#include "discord_manager.h"
 #include "hud/spectator.h"
 #include "cl_voice_status.h"
 #include "engine_builds.h"
@@ -207,6 +208,11 @@ void CL_DLLEXPORT HUD_ProcessPlayerState(struct entity_state_s *dst, const struc
 	{
 		g_iPlayerClass = dst->playerclass;
 		g_iTeamNumber = dst->team;
+
+		if (src->iuser1 != 0)
+			discord_manager::set_spectating(true);
+		else if (g_iUser1 != 0)
+			discord_manager::set_spectating(false);
 
 		g_iUser1 = src->iuser1;
 		g_iUser2 = src->iuser2;
